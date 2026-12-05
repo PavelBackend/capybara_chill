@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f0e6"><title>Капибара FM — крутимся, живём</title>
+  <link rel="icon" href="/static/capy.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/fun.css"><link rel="stylesheet" href="/static/scene.css"><script src="/static/app.js" defer></script><script type="module" src="/static/scene.js"></script>
+</head>
+<body>
+<header><a class="brand" href="/" aria-label="Капибара FM, главная"><span class="brand-icon">✳</span> капибара<span class="fm">FM</span></a><span class="tagline">никаких забот. только обороты.</span><button id="sound" class="sound" aria-pressed="false">♫ Звук выключен</button></header>
+<main>
+  <section class="intro"><div class="eyebrow"><span></span> В ПРЯМОМ КАПИБАРНОМ ЭФИРЕ</div><h1>Всё крутится.<br>И <em>ты</em> покрутись.</h1><p>Место, где ничего не надо решать.<br>Просто добавь капибар.</p></section>
+  <div class="sticker">100%<br><b>капибарность</b><span>✦ без суеты ✦</span></div>
+  <section class="playground" aria-label="Крутящиеся капибары">
+    <canvas id="capy-scene" aria-label="Объёмная 3D-сцена с капибарами. Перетаскивай для вращения, колесо — масштаб."></canvas>
+    <div class="sunburst"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+    <div class="floor"></div><div id="herd" aria-hidden="true"></div>
+    <div class="hero-capy" id="hero" role="button" tabindex="0" aria-label="Потискать DJ Капибарыча"><span class="bubble" id="bubble">я просто вращаюсь.</span><div class="hero-spin"><img src="/static/capy.svg" alt="Капибара в очках с мандарином на голове" draggable="false"></div><span class="hero-label">DJ КАПИБАРЫЧ <span>★</span></span></div>
+    <div class="scene-note">⤹ тыкай 3D-капибар<br><span>тяни сцену — крути мир · колесо — зум</span></div>
+    <div class="scene-badge">УРОВЕНЬ СПОКОЙСТВИЯ <b>запредельный</b></div>
+  </section>
+  <section class="chaos-panel" aria-label="Генератор веселья">
+    <div class="combo-display"><span class="label">КАПИ-КОМБО</span><strong id="combo">×0</strong><span id="rank">тыкай капибар — собирай комбо</span></div>
+    <div class="chaos-actions"><button id="rain">🌧 Капибарный дождь <kbd>R</kbd></button><button id="mandarin">🍊 Мандариновый взрыв <kbd>M</kbd></button><button id="chaos">МНЕ НУЖЕН ХАОС <kbd>C</kbd></button></div>
+    <p>Лови падающих капибар. Они не против. <span id="caught">Поймано: 0</span></p>
+  </section>
+  <section class="console" aria-label="Пульт капибарной дискотеки">
+    <div class="counter"><span class="label">НА ТАНЦПОЛЕ</span><div><b id="count">24</b><span>капибары</span></div></div>
+    <div class="speed"><label class="label" for="speed">СКОРОСТЬ ЖИЗНИ <output id="speed-label">на чилле</output></label><input id="speed" type="range" min="0.25" max="3" value="1" step="0.05"><div class="range-labels"><span>спокойно</span><span>капи-турбо</span></div></div>
+    <div class="actions"><button id="add" class="primary">+ Ещё капибар</button><button id="disco" class="secondary" aria-pressed="false">✳ Диско-режим</button><button id="pause" class="pause" aria-label="Приостановить вращение" aria-pressed="false">Ⅱ</button></div>
+  </section>
+  <div class="ticker" aria-hidden="true"><div>КАПИБАРА ОКЕЙ ✳ КРУТИМСЯ ДАЛЬШЕ ✳ МАНДАРИН НА ГОЛОВЕ ✳ ДЕДЛАЙНЫ ПОДОЖДУТ ✳ КАПИБАРА ОКЕЙ ✳ КРУТИМСЯ ДАЛЬШЕ ✳ МАНДАРИН НА ГОЛОВЕ ✳ ДЕДЛАЙНЫ ПОДОЖДУТ ✳ </div></div>
+</main>
+<footer><span>Сделано с уважением к большим грызунам.</span><span>лови ритм, отпускай суету <span class="flower">✳</span></span></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="effects" aria-hidden="true"></div><div id="rain-layer" aria-label="Поймай падающих капибар"></div><div id="announcement" aria-hidden="true"></div>
+</body></html>
