@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import tempfile
 import zipfile
 
 PROJECT = Path(__file__).resolve().parents[2]
@@ -37,7 +38,7 @@ def main():
         if not path.exists(): raise FileNotFoundError(path)
     work.mkdir(parents=True, exist_ok=True)
     output.parent.mkdir(parents=True, exist_ok=True)
-    assets, classes, dex = work / "assets", work / "classes", work / "dex"
+    assets, classes, dex = Path(tempfile.mkdtemp(prefix="assets-", dir=work)), work / "classes", work / "dex"
     for directory in [assets / "web", classes, dex]: directory.mkdir(parents=True, exist_ok=True)
     shutil.copytree(PROJECT / "static", assets / "web", dirs_exist_ok=True)
     # No remote fonts, CDN requests or Python server are needed in the app.
