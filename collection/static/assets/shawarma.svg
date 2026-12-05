@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="capybara" viewBox="0 0 220 240">
+                <!-- Лаваш-полотенце вокруг талии -->
+                <path d="M 45 125 Q 110 140 175 125 L 165 195 Q 110 210 55 195 Z" fill="#f5ebe0" stroke="#d5bdaf" stroke-width="3"/>
+                <path d="M 55 145 Q 110 158 165 145" fill="none" stroke="#d4a373" stroke-width="2" stroke-dasharray="6 4"/>
+                <path d="M 58 170 Q 110 183 162 170" fill="none" stroke="#d4a373" stroke-width="2" stroke-dasharray="6 4"/>
+
+                <!-- Тело капибары -->
+                <rect id="capy-body" x="50" y="85" width="120" height="65" rx="32" fill="#9e6847"/>
+                
+                <!-- Полоски гриля (появляются при прожарке) -->
+                <g id="grill-marks" opacity="0">
+                    <path d="M 65 100 Q 110 108 155 100" stroke="#582f0e" stroke-width="5" stroke-linecap="round" fill="none"/>
+                    <path d="M 62 116 Q 110 124 158 116" stroke="#582f0e" stroke-width="5" stroke-linecap="round" fill="none"/>
+                </g>
+
+                <!-- Лапки -->
+                <rect x="42" y="105" width="22" height="16" rx="8" fill="#6f4518"/>
+                <rect x="156" y="105" width="22" height="16" rx="8" fill="#6f4518"/>
+                <rect x="68" y="192" width="22" height="20" rx="9" fill="#6f4518"/>
+                <rect x="130" y="192" width="22" height="20" rx="9" fill="#6f4518"/>
+
+                <!-- Голова -->
+                <rect id="capy-head" x="58" y="32" width="104" height="72" rx="34" fill="#a47148"/>
+                <!-- Ушки -->
+                <circle cx="68" cy="38" r="12" fill="#6f4518"/>
+                <circle cx="152" cy="38" r="12" fill="#6f4518"/>
+
+                <!-- Поварской колпак -->
+                <path d="M 80 34 L 84 14 Q 95 2 110 8 Q 125 2 136 14 L 140 34 Z" fill="#ffffff" stroke="#dee2e6" stroke-width="2"/>
+                <rect x="78" y="29" width="64" height="8" rx="3" fill="#f8f9fa" stroke="#dee2e6" stroke-width="1.5"/>
+
+                <!-- Мордочка -->
+                <rect x="82" y="60" width="56" height="36" rx="17" fill="#8b5e34"/>
+                <!-- Ноздри -->
+                <circle cx="98" cy="72" r="3.5" fill="#2b180c"/>
+                <circle cx="122" cy="72" r="3.5" fill="#2b180c"/>
+                
+                <!-- Рот (меняется от скорости) -->
+                <path id="mouth-chill" d="M 100 84 Q 110 91 120 84" stroke="#2b180c" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <ellipse id="mouth-scream" cx="110" cy="85" rx="9" ry="7" fill="#590d22" opacity="0"/>
+
+                <!-- Глаза (спокойные -> ошалевшие) -->
+                <g id="eyes-chill">
+                    <line x1="72" y1="58" x2="86" y2="61" stroke="#2b180c" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="148" y1="58" x2="134" y2="61" stroke="#2b180c" stroke-width="4" stroke-linecap="round"/>
+                </g>
+                <g id="eyes-dizzy" opacity="0">
+                    <circle cx="79" cy="59" r="8" fill="#ffffff" stroke="#2b180c" stroke-width="2.5"/>
+                    <circle cx="81" cy="57" r="3" fill="#2b180c"/>
+                    <circle cx="141" cy="59" r="8" fill="#ffffff" stroke="#2b180c" stroke-width="2.5"/>
+                    <circle cx="139" cy="61" r="3" fill="#2b180c"/>
+                </g>
+
+                <!-- Брызги соуса на морде (появляются от кнопок) -->
+                <circle id="sauce-spot-1" cx="72" cy="82" r="7" fill="#fff3b0" opacity="0"/>
+                <circle id="sauce-spot-2" cx="146" cy="78" r="6" fill="#d62828" opacity="0"/>
+            </svg>

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CAPYBARA OVERDRIVE 9000</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #090a0f;
+            color: #ffffff;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        #flash-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #fff;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 20;
+            transition: opacity 0.15s ease-out;
+        }
+        #world {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+        }
+        .hud {
+            position: absolute;
+            top: 5vh;
+            width: 100%;
+            text-align: center;
+            pointer-events: none;
+            z-index: 10;
+            padding: 0 15px;
+        }
+        #rank-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #a8dadc;
+            margin-bottom: 5px;
+            transition: all 0.3s ease;
+        }
+        #score {
+            font-size: clamp(3.8rem, 15vw, 6.5rem);
+            font-weight: 900;
+            line-height: 1;
+            margin: 0;
+            color: #ffb703;
+            text-shadow: 0 0 25px rgba(255, 183, 3, 0.6);
+            transition: transform 0.08s ease;
+        }
+        #combo {
+            font-size: 1.3rem;
+            font-weight: 900;
+            font-style: italic;
+            color: #ff006e;
+            text-shadow: 0 0 15px rgba(255, 0, 110, 0.8);
+            height: 28px;
+            margin-top: 4px;
+        }
+        .rpm-container {
+            width: min(280px, 75vw);
+            height: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            margin: 10px auto 0;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        #rpm-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #00f5d4, #ffb703, #ff006e, #8338ec);
+            transition: width 0.08s linear;
+        }
+        #stage {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        #aura {
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,183,3,0.4) 0%, rgba(255,0,110,0) 70%);
+            transform: scale(0.8);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        #capybara {
+            width: 230px;
+            height: 230px;
+            filter: drop-shadow(0 20px 25px rgba(0,0,0,0.8));
+            will-change: transform, filter;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .shockwave {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid rgba(255, 183, 3, 0.9);
+            pointer-events: none;
+            animation: ripple 0.55s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+            z-index: 1;
+        }
+        @keyframes ripple {
+            0% { transform: scale(0.5); opacity: 1; border-width: 6px; }
+            100% { transform: scale(3.2); opacity: 0; border-width: 1px; }
+        }
+        .particle {
+            position: absolute;
+            font-size: 1.8rem;
+            pointer-events: none;
+            z-index: 6;
+            animation: fly 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fly {
+            0% { transform: translate(0, 0) scale(0.6) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.3) rotate(var(--rot)); opacity: 0; }
+        }
+        .floating-text {
+            position: absolute;
+            font-weight: 900;
+            font-size: 1.2rem;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            pointer-events: none;
+            z-index: 12;
+            animation: floatUp 0.9s ease-out forwards;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-90px) scale(1.2); opacity: 0; }
+        }
+        .hint {
+            position: absolute;
+            bottom: 4vh;
+            color: #cbd5e1;
+            font-size: 0.9rem;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(6px);
+            padding: 10px 22px;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            text-align: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+    </style>
+<script src="../audio-gate.js"></script><link rel="stylesheet" href="../original-mobile.css"></head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    <div id="flash-overlay"></div>
+
+    <div id="world">
+        <div class="hud">
+            <div id="rank-badge">УРОВЕНЬ: СПЯЩИЙ ДЗЕН</div>
+            <div id="score">0</div>
+            <div id="combo"></div>
+            <div class="rpm-container">
+                <div id="rpm-bar"></div>
+            </div>
+        </div>
+
+        <div id="stage">
+            <div id="aura"></div>
+            <svg id="capybara" viewBox="0 0 200 200">
+                <!-- Тело -->
+                <rect x="45" y="75" width="110" height="85" rx="42" fill="#8c5a3c"/>
+                <rect x="52" y="82" width="96" height="70" rx="35" fill="#9e6847"/>
+                <!-- Лапки -->
+                <rect x="62" y="148" width="18" height="22" rx="9" fill="#5e3a24"/>
+                <rect x="120" y="148" width="18" height="22" rx="9" fill="#5e3a24"/>
+                <!-- Голова -->
+                <rect x="55" y="35" width="90" height="70" rx="32" fill="#9e6847"/>
+                <!-- Ушки -->
+                <circle cx="65" cy="40" r="11" fill="#5e3a24"/>
+                <circle cx="135" cy="40" r="11" fill="#5e3a24"/>
+                <!-- Мордочка -->
+                <rect x="75" y="62" width="50" height="34" rx="16" fill="#784b30"/>
+                <!-- Ноздри -->
+                <circle cx="90" cy="73" r="3" fill="#2b180c"/>
+                <circle cx="110" cy="73" r="3" fill="#2b180c"/>
+                <!-- Рот -->
+                <path d="M 92 84 Q 100 90 108 84" stroke="#2b180c" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <!-- Обычные глаза -->
+                <g id="normal-eyes">
+                    <line x1="68" y1="60" x2="80" y2="62" stroke="#2b180c" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="132" y1="60" x2="120" y2="62" stroke="#2b180c" stroke-width="3.5" stroke-linecap="round"/>
+                </g>
+                <!-- Лазерные глаза (включаются на высокой скорости) -->
+                <g id="laser-eyes" style="opacity: 0; transition: opacity 0.2s;">
+                    <circle cx="74" cy="60" r="5" fill="#ff0055"/>
+                    <circle cx="74" cy="60" r="2" fill="#ffffff"/>
+                    <circle cx="126" cy="60" r="5" fill="#ff0055"/>
+                    <circle cx="126" cy="60" r="2" fill="#ffffff"/>
+                </g>
+                <!-- Эпичные очки (появляются на овердрайве) -->
+                <g id="cool-glasses" style="opacity: 0; transition: opacity 0.2s;">
+                    <polygon points="58,53 94,53 90,67 63,67" fill="#111" stroke="#ffb703" stroke-width="2"/>
+                    <polygon points="106,53 142,53 137,67 110,67" fill="#111" stroke="#ffb703" stroke-width="2"/>
+                    <line x1="94" y1="56" x2="106" y2="56" stroke="#ffb703" stroke-width="2.5"/>
+                </g>
+                <!-- Мандарин на голове -->
+                <circle cx="100" cy="27" r="13" fill="#ff7b00"/>
+                <path d="M 100 14 Q 108 8 112 14 Q 104 18 100 14" fill="#38b000"/>
+            </svg>
+        </div>
+
+        <div class="hint">Тапай двумя пальцами или жми <b>Пробел</b> для ОВЕРДРАЙВА!</div>
+    </div>
+
+    <script>
+        const world = document.getElementById('world');
+        const capy = document.getElementById('capybara');
+        const aura = document.getElementById('aura');
+        const stage = document.getElementById('stage');
+        const scoreEl = document.getElementById('score');
+        const comboEl = document.getElementById('combo');
+        const rankBadge = document.getElementById('rank-badge');
+        const rpmBar = document.getElementById('rpm-bar');
+        const flashOverlay = document.getElementById('flash-overlay');
+        const normalEyes = document.getElementById('normal-eyes');
+        const laserEyes = document.getElementById('laser-eyes');
+        const coolGlasses = document.getElementById('cool-glasses');
+
+        // Настройка космического фона (варп-звёзды)
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const stars = Array.from({ length: 120 }, () => ({
+            x: (Math.random() - 0.5) * 2000,
+            y: (Math.random() - 0.5) * 2000,
+            z: Math.random() * 1000
+        }));
+
+        let angle = 0;
+        let velocity = 0;
+        let totalFlips = 0;
+        let combo = 0;
+        let comboTimer = null;
+        let shakeIntensity = 0;
+        let currentRankIndex = 0;
+
+        const ranks = [
+            { min: 0, title: "УРОВЕНЬ: СПЯЩИЙ ДЗЕН", color: "#a8dadc", auraColor: "rgba(168,218,220,0.3)" },
+            { min: 15, title: "УРОВЕНЬ: ТУРБО-МАНДАРИН", color: "#ffb703", auraColor: "rgba(255,183,3,0.5)" },
+            { min: 45, title: "УРОВЕНЬ: ГИПЕР-КАПИБАРА", color: "#fb8500", auraColor: "rgba(251,133,0,0.65)" },
+            { min: 90, title: "УРОВЕНЬ: ПОВЕЛИТЕЛЬ ВСЕЛЕННОЙ", color: "#ff006e", auraColor: "rgba(255,0,110,0.8)" },
+            { min: 160, title: "УРОВЕНЬ: БОГ ВРАЩЕНИЯ 9000", color: "#00f5d4", auraColor: "rgba(0,245,212,0.9)" }
+        ];
+
+        const epicPhrases = ["МЕГА-ФЛИП!", "УЛЬТРА!", "НЕВЕРОЯТНО!", "ЧИСТЫЙ ДЗЕН!", "РАЗГОН!", "СВЕРХЗВУК!", "БОЖЕСТВЕННО!"];
+
+        // Эпичный синтезатор звука (бас + лазерный свип + аккорд на вехах)
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playEpicSound(boost, isMilestone = false) {
+            try {
+                if (!audioCtx) audioCtx = new AudioCtx();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+
+                // Свип-удар
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = boost > 15 ? 'sawtooth' : 'triangle';
+                const freq = 180 + Math.min(boost * 22, 750);
+                osc.frequency.setValueAtTime(freq, now);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.8, now + 0.14);
+
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.14);
+
+                // Саб-бас удар
+                const sub = audioCtx.createOscillator();
+                const subGain = audioCtx.createGain();
+                sub.type = 'sine';
+                sub.frequency.setValueAtTime(110, now);
+                sub.frequency.exponentialRampToValueAtTime(40, now + 0.12);
+                subGain.gain.setValueAtTime(0.25, now);
+                subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                sub.connect(subGain);
+                subGain.connect(audioCtx.destination);
+                sub.start(now);
+                sub.stop(now + 0.12);
+
+                // Эпичный аккорд при повышении ранга
+                if (isMilestone) {
+                    [261.63, 329.63, 392.00, 523.25].forEach((f, i) => {
+                        const chordOsc = audioCtx.createOscillator();
+                        const chordGain = audioCtx.createGain();
+                        chordOsc.type = 'sawtooth';
+                        chordOsc.frequency.setValueAtTime(f, now + i * 0.04);
+                        chordGain.gain.setValueAtTime(0.12, now + i * 0.04);
+                        chordGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                        chordOsc.connect(chordGain);
+                        chordGain.connect(audioCtx.destination);
+                        chordOsc.start(now + i * 0.04);
+                        chordOsc.stop(now + 0.6);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function triggerFlash(color = '#ffffff', opacity = 0.45) {
+            flashOverlay.style.background = color;
+            flashOverlay.style.opacity = opacity;
+            setTimeout(() => { flashOverlay.style.opacity = 0; }, 60);
+        }
+
+        function spawnShockwave() {
+            const wave = document.createElement('div');
+            wave.className = 'shockwave';
+            wave.style.borderColor = ranks[currentRankIndex].color;
+            stage.appendChild(wave);
+            setTimeout(() => wave.remove(), 550);
+        }
+
+        function spawnEffects(x, y) {
+            const emojis = ['🔥', '⚡', '🍊', '💥', '✨', '👑', '🚀'];
+            const count = velocity > 55 ? 4 : 2;
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'particle';
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                const tx = (Math.random() - 0.5) * 340 + 'px';
+                const ty = (Math.random() - 0.5) * 340 + 'px';
+                const rot = (Math.random() - 0.5) * 720 + 'deg';
+                el.style.setProperty('--tx', tx);
+                el.style.setProperty('--ty', ty);
+                el.style.setProperty('--rot', rot);
+                stage.appendChild(el);
+                setTimeout(() => el.remove(), 750);
+            }
+
+            if (combo % 5 === 0 && combo > 0) {
+                const txt = document.createElement('div');
+                txt.className = 'floating-text';
+                txt.textContent = epicPhrases[Math.floor(Math.random() * epicPhrases.length)];
+                txt.style.color = ranks[currentRankIndex].color;
+                txt.style.left = (x || window.innerWidth / 2) - 60 + 'px';
+                txt.style.top = (y || window.innerHeight / 2) - 40 + 'px';
+                world.appendChild(txt);
+                setTimeout(() => txt.remove(), 900);
+            }
+        }
+
+        function triggerFlip(x, y) {
+            velocity += 34;
+            combo++;
+            shakeIntensity = Math.min(velocity * 0.22, 18);
+
+            if (navigator.vibrate) {
+                try { navigator.vibrate(velocity > 60 ? 35 : 15); } catch (e) {}
+            }
+
+            playEpicSound(combo, false);
+            spawnShockwave();
+            spawnEffects(x, y);
+
+            scoreEl.style.transform = 'scale(1.15)';
+            setTimeout(() => { scoreEl.style.transform = 'scale(1)'; }, 80);
+
+            clearTimeout(comboTimer);
+            comboEl.textContent = combo > 1 ? `OVERDRIVE x${combo}!` : '';
+            comboTimer = setTimeout(() => {
+                combo = 0;
+                comboEl.textContent = '';
+            }, 1100);
+        }
+
+        function updateRank() {
+            let newRankIdx = 0;
+            for (let i = ranks.length - 1; i >= 0; i--) {
+                if (totalFlips >= ranks[i].min) {
+                    newRankIdx = i;
+                    break;
+                }
+            }
+            if (newRankIdx > currentRankIndex) {
+                currentRankIndex = newRankIdx;
+                const r = ranks[currentRankIndex];
+                rankBadge.textContent = r.title;
+                rankBadge.style.color = r.color;
+                rankBadge.style.borderColor = r.color;
+                rankBadge.style.boxShadow = `0 0 20px ${r.auraColor}`;
+                aura.style.background = `radial-gradient(circle, ${r.auraColor} 0%, rgba(0,0,0,0) 70%)`;
+                triggerFlash(r.color, 0.5);
+                playEpicSound(30, true);
+                shakeIntensity = 25;
+            }
+        }
+
+        function updatePhysics() {
+            angle += velocity;
+            velocity *= 0.945;
+            if (velocity < 0.05) velocity = 0;
+
+            // Отрисовка варп-звёзд на фоне в зависимости от скорости
+            ctx.fillStyle = velocity > 45 ? 'rgba(9, 10, 15, 0.25)' : 'rgba(9, 10, 15, 0.65)';
+            ctx.fillRect(0, 0, w, h);
+            const starSpeed = 1.5 + velocity * 0.85;
+
+            ctx.fillStyle = ranks[currentRankIndex].color;
+            stars.forEach(s => {
+                s.z -= starSpeed;
+                if (s.z <= 1) {
+                    s.z = 1000;
+                    s.x = (Math.random() - 0.5) * 2000;
+                    s.y = (Math.random() - 0.5) * 2000;
+                }
+                const sx = (s.x / s.z) * 400 + w / 2;
+                const sy = (s.y / s.z) * 400 + h / 2;
+                const size = Math.max(0.8, (1 - s.z / 1000) * 4);
+                ctx.beginPath();
+                ctx.arc(sx, sy, size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Подсчёт полных оборотов
+            const currentFlips = Math.floor(angle / 360);
+            if (currentFlips > totalFlips) {
+                totalFlips = currentFlips;
+                scoreEl.textContent = totalFlips;
+                updateRank();
+            }
+
+            // Шкала мощности (RPM)
+            const powerPct = Math.min((velocity / 95) * 100, 100);
+            rpmBar.style.width = powerPct + '%';
+
+            // Визуальные трансформации капибары на высоких скоростях
+            const stretch = 1 + Math.min(velocity * 0.0035, 0.3);
+            capy.style.transform = `rotate(${angle}deg) scale(${stretch}, ${2 - stretch})`;
+
+            // Свечение ауры и смена глаз/очков
+            aura.style.opacity = Math.min(velocity / 50, 1);
+            aura.style.transform = `scale(${0.8 + Math.min(velocity / 70, 0.9)})`;
+
+            if (velocity > 65) {
+                coolGlasses.style.opacity = 1;
+                laserEyes.style.opacity = 0;
+                normalEyes.style.opacity = 0;
+                capy.style.filter = `drop-shadow(0 0 30px ${ranks[currentRankIndex].color})`;
+            } else if (velocity > 28) {
+                coolGlasses.style.opacity = 0;
+                laserEyes.style.opacity = 1;
+                normalEyes.style.opacity = 0;
+                capy.style.filter = `drop-shadow(0 0 18px #ff0055)`;
+            } else {
+                coolGlasses.style.opacity = 0;
+                laserEyes.style.opacity = 0;
+                normalEyes.style.opacity = 1;
+                capy.style.filter = `drop-shadow(0 20px 25px rgba(0,0,0,0.8))`;
+            }
+
+            // Тряска экрана (Screen Shake)
+            if (shakeIntensity > 0.2) {
+                const dx = (Math.random() - 0.5) * shakeIntensity;
+                const dy = (Math.random() - 0.5) * shakeIntensity;
+                world.style.transform = `translate(${dx}px, ${dy}px)`;
+                shakeIntensity *= 0.85;
+            } else {
+                world.style.transform = 'translate(0px, 0px)';
+            }
+
+            requestAnimationFrame(updatePhysics);
+        }
+
+        // Поддержка мультитача на смартфонах
+        document.addEventListener('touchstart', (e) => {
+            if (e.cancelable) e.preventDefault();
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                triggerFlip(t.clientX, t.clientY);
+            }
+        }, { passive: false });
+
+        // Поддержка мыши на ПК
+        document.addEventListener('mousedown', (e) => {
+            triggerFlip(e.clientX, e.clientY);
+        });
+
+        // Поддержка пробела
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                triggerFlip(window.innerWidth / 2, window.innerHeight / 2);
+            }
+        });
+
+        updatePhysics();
+    </script>
+<script type="module" src="../mode-bridge.js"></script></body>
+</html>
