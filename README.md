@@ -43,3 +43,7 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8000
 Звук включается кнопкой и синтезируется прямо в браузере. Модели создаются из геометрии в `static/scene.js`; маленькие капибары используют instancing. При недоступном WebGL остаётся 2D-версия. Three.js хранится локально; его MIT-лицензия находится в `static/vendor/THREE-LICENSE.txt`. Для шрифта используется Google Fonts с системным запасным шрифтом.
 
 Проверка сервера: `GET /health`.
+
+## Android и iOS
+
+Android: подготовлена автономная APK-оболочка со всеми 3D-ресурсами внутри. iOS: исходный Xcode-проект, для сборки и подписи нужны Mac/Xcode. Подробности: [mobile/README.md](mobile/README.md).

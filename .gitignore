@@ -7,3 +7,10 @@ venv/
 .env.*
 !.env.example
 .DS_Store
+*.apk
+*.apk.idsig
+*.keystore
+*.jks
+mobile/ios/CapybaraFM/Web/
+mobile/ios/**/xcuserdata/
+mobile/ios/build/
