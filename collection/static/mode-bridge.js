@@ -1,6 +1,6 @@
 import {worlds} from './themes.js';
 import {crosses67,rules,createBoss,hitBoss} from './events.js';
-const id=new URLSearchParams(location.search).get('world')||location.pathname.split('/').pop().replace('.html','');
+const id=new URLSearchParams(location.search).get('world')||location.hash.slice(1)||location.pathname.split('/').pop().replace('.html','');
 const world=worlds.find(w=>w.id===id),rule=rules[id];
 if(world&&rule){
   const base=new URL('.',import.meta.url),sprite=document.querySelector('#dancer-container,#capy-spinner,#capy-wrap,#capybara');
