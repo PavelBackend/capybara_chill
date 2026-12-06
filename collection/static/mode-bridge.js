@@ -1,12 +1,61 @@
 import {worlds} from './themes.js';
+import {crosses67,rules,createBoss,hitBoss} from './events.js';
 const id=new URLSearchParams(location.search).get('world')||location.pathname.split('/').pop().replace('.html','');
-const world=worlds.find(w=>w.id===id);let taps=0,last=0;
-if(world){
+const world=worlds.find(w=>w.id===id),rule=rules[id];
+if(world&&rule){
+  const base=new URL('.',import.meta.url),sprite=document.querySelector('#dancer-container,#capy-spinner,#capy-wrap,#capybara');
+  if(sprite)sprite.classList.add('capy-sprite');
+  let previous=0,taps=[],lastQuote=0,boss=null,mark=0,wins=0,look=-1,stickerCount=0,lastPlot=0,plotIndex=0,pausedAt=0;
+  const hud=document.createElement('div');hud.className='capy-hud';hud.innerHTML='<strong class="count">0</strong><small>оборотов</small><span class="chill">НА ЧИЛЛЕ</span><div class="boss" hidden><b></b><progress max="1" value="0"></progress><span></span></div>';document.body.append(hud);
+  hud.querySelector('small').textContent=world.unit||({ballet:'фуэте',office:'оборотов кресла',shawarma:'оборотов вертела'}[id]||'оборотов');
+  const bossUI=hud.querySelector('.boss'),meter=bossUI.querySelector('progress');
+  function quote(text){const target=document.querySelector('#speech-bubble,#bubble,#quote,#speech');if(target)target.textContent=text;parent.postMessage({type:'capy-quote',text},location.origin);}
+  function randomMeme(){quote(world.memes[Math.floor(Math.random()*world.memes.length)]);}
   if(typeof jokes!=='undefined'&&Array.isArray(jokes))jokes.push(...world.memes);
   if(typeof funnyPhrases!=='undefined'&&Array.isArray(funnyPhrases))funnyPhrases.push(...world.memes);
   if(typeof epicPhrases!=='undefined'&&Array.isArray(epicPhrases))epicPhrases.push(...world.memes);
-  function quote(text){const target=document.querySelector('#speech-bubble,#bubble,#quote');if(target)target.textContent=text;parent.postMessage({type:'capy-quote',text},location.origin);}
-  document.addEventListener('pointerdown',()=>{if(++taps%3===0&&performance.now()-last>650){last=performance.now();setTimeout(()=>quote(world.memes[Math.floor(Math.random()*world.memes.length)]),35);}},{capture:true});
-  window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='capy-meme')quote(String(e.data.text).slice(0,250));});
-  const score=document.getElementById('score');if(score)new MutationObserver(()=>{const value=Number(score.textContent.replace(/\D/g,''))||0;try{const key='capyverse-best-'+id;if(value>(Number(localStorage.getItem(key))||0))localStorage.setItem(key,String(value));}catch{}parent.postMessage({type:'capy-score',value},location.origin);}).observe(score,{childList:true,characterData:true,subtree:true});
+  function toast(text){document.querySelectorAll('.capy-toast').forEach(n=>n.remove());const el=document.createElement('div');el.className='capy-toast';el.textContent=text;document.body.append(el);setTimeout(()=>el.remove(),1700);}
+  function sticker(){if(stickerCount>=8)return;stickerCount++;const el=document.createElement('div');el.className='sticker67';el.style.left=(10+Math.random()*45)+'%';el.style.top=(30+Math.random()*20)+'%';el.innerHTML=`<img src="${new URL('assets/capy.svg',base)}" alt=""><b>67</b>`;document.body.append(el);setTimeout(()=>{el.remove();stickerCount--;},1800);}
+  function dress(n){if(n===look)return;look=n;window.capyLook=n;if(sprite){sprite.classList.toggle('capy-regal',n===2);const svg=sprite.tagName.toLowerCase()==='svg'?sprite:sprite.querySelector('svg');if(svg){svg.querySelector('[data-costume]')?.remove();const ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'g');g.dataset.costume='true';const box=svg.viewBox.baseVal,scale=box.width/300;g.setAttribute('transform',`scale(${scale})`);g.innerHTML=n===1?'<path d="M75 150Q150 130 225 150L212 230H88Z" fill="#abc9db" stroke="#465d75" stroke-width="3"/><path d="M143 150L160 228M100 180L200 180" stroke="#f6edca" stroke-width="6"/>':n===2?'<path d="M100 63L95 20L130 41L150 8L174 41L207 20L204 63Z" fill="#ffdc79" stroke="#8f6834" stroke-width="3"/><circle cx="150" cy="37" r="6" fill="#b77ad2"/>':'';svg.append(g);}}}
+  function boost(superMode=false){
+    if(window.capySpin)window.capySpin(superMode);
+    else if(id==='ballet')document.getElementById(superMode?'btn-encore':'btn-rosin')?.click();
+    else if(id==='office')document.getElementById(superMode?'btn-deadline':'btn-coffee')?.click();
+    else if(id==='shawarma')document.getElementById(superMode?'btn-chili':'btn-garlic')?.click();
+    else if(typeof triggerFlip==='function')for(let n=0;n<(superMode?7:3);n++)triggerFlip(innerWidth/2,innerHeight/2);
+    randomMeme();sceneEvent(superMode);if(superMode){dress(2);document.querySelector('#stage,#arena')?.animate([{translate:'0 0'},{translate:'0 -18px'},{translate:'0 0'}],{duration:700});sticker();}
+    if(id==='plot')plotTwist();
+  }
+  function sceneEvent(superMode){
+    const emojis={planets:['🪐','🍊','☄'],ballet:['🌹','🦢','🩰'],office:['☕','📄','🪑'],shawarma:['🧄','🌯','🌶'],overdrive:['⚡','🚀','✦'],plot:['🎬','❓','🍊'],metro:['🚇','🎫','🚪'],deploy:['💻','🐛','☕'],bath:['♨','🍃','🫧'],pirate:['🏴‍☠️','🍊','⚓']}[id];
+    for(let i=0;i<(superMode?10:4);i++){const el=document.createElement('span');el.textContent=emojis[i%emojis.length];el.style.cssText=`position:fixed;pointer-events:none;z-index:125;left:${10+Math.random()*70}%;top:${35+Math.random()*30}%;font-size:${superMode?45:28}px`;document.body.append(el);const a=el.animate([{translate:'0 30px',opacity:0},{translate:'0 0',opacity:1,offset:.2},{translate:`${(Math.random()-.5)*160}px -160px`,rotate:'120deg',opacity:0}],{duration:1800});a.finished.then(()=>el.remove()).catch(()=>el.remove());}
+    if(superMode&&id!=='plot')toast(rule.actions[1]+'!');
+  }
+  function plotTwist(){
+    const event=plotIndex++%7;
+    if(event===0||event===4){const el=document.createElement('div');el.className='plot-scene';el.style.background=event===0?'#254394':'#181326';el.innerHTML=event===0?'<strong>:)</strong><p>Капибара перестала суетиться.</p><p>Сбор данных о чилле: 100%</p><small>Это сюжетный экран внутри игры</small><button>Вернуться в реальность</button>':'<strong>КОНЕЦ?</strong><p>Бюджет фильма съеден капибарой.</p><small>Сцена после титров уже ждёт</small><button>Я остаюсь после титров</button>';document.body.append(el);const done=()=>el.remove();el.addEventListener('pointerdown',done);setTimeout(done,4000);}
+    else if(event===1){document.body.classList.add('plot-mirror');toast('Сюжет пошёл налево. Буквально.');setTimeout(()=>document.body.classList.remove('plot-mirror'),4000);}
+    else if(event===2){document.body.classList.add('plot-credits');setTimeout(()=>document.body.classList.remove('plot-credits'),5000);}
+    else if(event===3){dress((look+1)%3);toast('Подмена актёра. Профсоюз лапок одобрил.');}
+    else if(event===5){for(let i=0;i<5;i++)setTimeout(sticker,i*180);toast('Внезапный спонсор сюжета: 67.');}
+    else{toast('Гравитация ушла на обед.');document.querySelector('#stage')?.animate([{translate:'0 0'},{translate:'0 -65px',rotate:'12deg'},{translate:'0 0'}],{duration:2500});}
+  }
+  function tap(){const now=performance.now();taps.push(now);if(boss){if(hitBoss(boss)){wins++;boss=null;bossUI.hidden=true;dress(wins%3);toast('Босс прилёг. Чилл победил.');}}
+    if(now-lastQuote>2200&&taps.length%3===0){randomMeme();lastQuote=now;}
+    if(id==='plot'&&now-lastPlot>9000){lastPlot=now;plotTwist();}
+  }
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('button,.plot-scene'))tap();},{capture:true});
+  window.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat)tap();});
+  async function share(){const text=`${world.icon} ${world.name}: ${previous} оборотов, ${wins} боссов уложено. Кручусь как могу. Капи-миры!`;try{if(window.CapyShare?.share){window.CapyShare.share(text);return;}if(navigator.share){await navigator.share({title:world.name,text});return;}await navigator.clipboard.writeText(text);toast('Рекорд скопирован. Отправляй капибрату.');}catch(e){if(e.name!=='AbortError')toast(text);}}
+  window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;if(e.data?.type==='capy-meme')quote(String(e.data.text).slice(0,250));if(e.data?.type==='capy-action'){if(e.data.action==='share')share();else boost(e.data.action==='super');}});
+  const score=document.getElementById('score');
+  function scoreChanged(){const value=Number(score?.textContent.replace(/\D/g,''))||0;if(value<=previous)return;hud.querySelector('.count').textContent=value;if(crosses67(previous,value))sticker();previous=value;
+    try{const key='capyverse-best-'+id;if(value>(Number(localStorage.getItem(key))||0))localStorage.setItem(key,String(value));}catch{}
+    parent.postMessage({type:'capy-score',value},location.origin);
+    if(!boss&&mark<rule.marks.length&&value>=rule.marks[mark]){boss=createBoss(mark,performance.now());mark++;bossUI.hidden=false;bossUI.querySelector('b').textContent='БОСС · '+rule.boss;}
+  }
+  if(score)new MutationObserver(scoreChanged).observe(score,{childList:true,characterData:true,subtree:true});
+  setInterval(()=>{if(document.hidden)return;const now=performance.now();taps=taps.filter(t=>now-t<1000);const cps=taps.length;window.capyGrowth=1+Math.min(cps/7,1)*.32;if(sprite)sprite.style.setProperty('--growth',window.capyGrowth);hud.querySelector('.chill').textContent=cps>=7?'АБСОЛЮТНЫЙ ЧИЛЛ':cps>=4?'УПИТАННЫЙ ДЗЕН':cps>=2?'КАПИБРАТ В ПОТОКЕ':'НА ЧИЛЛЕ';dress(cps>=6?2:cps>=3?1:0);if(boss){meter.value=boss.taps/boss.goal;bossUI.querySelector('span').textContent=`Тапай! ${boss.taps}/${boss.goal} · ${Math.max(0,Math.ceil((boss.end-now)/1000))}с`;if(now>=boss.end){boss=null;bossUI.hidden=true;toast('Босс ушёл на обед. Обороты на месте.');}}},100);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pausedAt=performance.now();else{if(boss&&pausedAt)boss.end+=performance.now()-pausedAt;pausedAt=0;taps=[];}});
+  dress(0);parent.postMessage({type:'capy-actions',labels:rule.actions},location.origin);
 }

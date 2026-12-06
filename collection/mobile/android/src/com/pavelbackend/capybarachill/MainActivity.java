@@ -26,7 +26,9 @@ public final class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         web = new WebView(this);
         web.setBackgroundColor(0xfff5f0e6);
-        web.setOnApplyWindowInsetsListener((view, insets) -> {
+        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
+        frame.addView(web);
+        frame.setOnApplyWindowInsetsListener((view, insets) -> {
             if (android.os.Build.VERSION.SDK_INT >= 30) {
                 android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
@@ -60,8 +62,9 @@ public final class MainActivity extends Activity {
                 }
             }
         });
-        setContentView(web);
-        web.requestApplyInsets();
+        web.addJavascriptInterface(new ShareBridge(), "CapyShare");
+        setContentView(frame);
+        frame.requestApplyInsets();
         web.loadUrl("https://" + HOST + "/");
     }
 
@@ -69,6 +72,19 @@ public final class MainActivity extends Activity {
         web.evaluateJavascript("window.capyMenu ? window.capyMenu() : false", result -> {
             if (!"true".equals(result)) MainActivity.super.onBackPressed();
         });
+    }
+
+    public final class ShareBridge {
+        @android.webkit.JavascriptInterface public void share(String text) {
+            if (text == null) return;
+            final String safe = text.substring(0, Math.min(1000, text.length()));
+            runOnUiThread(() -> {
+                android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                send.setType("text/plain");
+                send.putExtra(android.content.Intent.EXTRA_TEXT, safe);
+                startActivity(android.content.Intent.createChooser(send, "Поделиться капибарой"));
+            });
+        }
     }
 
     private static WebResourceResponse empty(int code, String reason) {
