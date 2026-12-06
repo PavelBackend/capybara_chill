@@ -3,6 +3,7 @@ const id=new URLSearchParams(location.search).get('world')||'planets',world=worl
 const $=id=>document.getElementById(id),canvas=$('stage'),ctx=canvas.getContext('2d'),image=new Image();image.src=`assets/${world.id}.svg`;
 document.title=world.name;document.documentElement.style.setProperty('--accent',world.color);$('mode-name').textContent=world.icon+' '+world.name;$('unit').textContent=world.unit;$('boost').textContent=world.icon+' '+world.action;$('quote').textContent=world.memes[0];
 let width=1,height=1,angle=0,velocity=0,score=0,last=performance.now(),time=0,boost=0,audio=null;
+window.capyTap=()=>spin();
 window.capySpin=(superMode=false)=>{boost=superMode?4:1.6;spin(superMode?65:35);};
 const variants=[0,1,2].map(n=>{const img=new Image();img.src=`assets/${world.id}-${n}.svg`;return img;});
 const particles=[],stars=Array.from({length:95},()=>({x:Math.random(),y:Math.random(),size:.5+Math.random()*1.5}));

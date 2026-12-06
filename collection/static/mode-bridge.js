@@ -59,3 +59,6 @@ if(world&&rule){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pausedAt=performance.now();else{if(boss&&pausedAt)boss.end+=performance.now()-pausedAt;pausedAt=0;taps=[];}});
   dress(0);parent.postMessage({type:'capy-actions',labels:rule.actions},location.origin);
 }
+
+window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='capy-key')return;document.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',bubbles:true}));});
+window.addEventListener('keydown',e=>{if(e.code==='Escape')parent.postMessage({type:'capy-menu'},location.origin);});
