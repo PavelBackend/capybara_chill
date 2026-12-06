@@ -75,6 +75,14 @@ public final class MainActivity extends Activity {
     }
 
     public final class ShareBridge {
+        @android.webkit.JavascriptInterface public void copy(String text) {
+            if (text == null) return;
+            final String safe = text.substring(0, Math.min(1000, text.length()));
+            runOnUiThread(() -> {
+                android.content.ClipboardManager clipboard = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Капи-заход", safe));
+            });
+        }
         @android.webkit.JavascriptInterface public void share(String text) {
             if (text == null) return;
             final String safe = text.substring(0, Math.min(1000, text.length()));

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 250">
+<defs><linearGradient id="fur" x2=".8" y2="1"><stop stop-color="#dbac72"/><stop offset="1" stop-color="#ab7046"/></linearGradient><linearGradient id="face" x2=".6" y2="1"><stop stop-color="#edc48c"/><stop offset="1" stop-color="#c58d55"/></linearGradient></defs>
+<ellipse cx="151" cy="225" rx="106" ry="14" fill="#432d23" opacity=".14"/>
+<path d="M67 156q-34 9-28 33" fill="none" stroke="#835238" stroke-width="13" stroke-linecap="round"/>
+<path d="M72 143q-25 13-22 44l8 29q2 13 21 10l11-35 31 3-1 24q2 12 22 7l10-36 26-13-8 38q0 11 21 10l19-51q-1-43-41-56Z" fill="url(#fur)" stroke="#6e472f" stroke-width="4" stroke-linejoin="round"/>
+<ellipse cx="130" cy="153" rx="76" ry="51" fill="url(#fur)"/>
+<path d="M132 72q-16-35 3-42 22-4 27 30m48 7q9-32 27-22 13 12-1 30" fill="#ba824e" stroke="#6e472f" stroke-width="4"/>
+<path d="M137 51l10 15m73 1 8-10" stroke="#8e563b" stroke-width="8" stroke-linecap="round"/>
+<path d="M115 90q12-40 72-34 45 2 55 40l13 34q8 37-40 44l-70-1q-42-8-37-44Z" fill="url(#face)" stroke="#6e472f" stroke-width="4"/>
+<path d="M170 127q18-15 61-7 28 4 27 25 1 25-45 28l-48-3q-27-9-21-27 3-10 26-16Z" fill="#ddb17c"/>
+<path d="m132 99 30 2-3 17q-15 13-25-1Zm58 3 40 1-4 17q-21 10-33-3Z" fill="#272528" stroke="#272528" stroke-width="6" stroke-linejoin="round"/>
+<path d="m159 105 34 2m-65-7-17-3" stroke="#272528" stroke-width="7"/>
+<path d="m139 103 9 1m51 2 14 1" stroke="#fff7db" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+<ellipse cx="229" cy="137" rx="5" ry="4" fill="#6e472f"/><path d="M207 155q14 8 23-1" fill="none" stroke="#6e472f" stroke-width="3" stroke-linecap="round"/>
+<path d="m86 137 7 5m-18 11 6 4m30 16 7 3" stroke="#efc994" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="181" cy="48" rx="22" ry="19" fill="#ff872a" stroke="#ad5626" stroke-width="3"/><path d="M180 29q8-17 24-10-9 15-24 10" fill="#6c8f42"/><path d="m180 29-2-7" stroke="#6e472f" stroke-width="3"/>
+<path d="M120 72L95 15L145 46L172 4L192 48L245 19L226 79Z" fill="#653379" stroke="#efb4ff" stroke-width="5"/><path d="M131 87L167 105M197 105L236 86" stroke="#f06d6d" stroke-width="10"/><path d="M196 156L213 150L228 156" fill="none" stroke="#633b28" stroke-width="4"/></svg>

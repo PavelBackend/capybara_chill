@@ -273,7 +273,7 @@
             100% { transform: translate(var(--tx), var(--ty)) scale(1.3) rotate(var(--rot)); opacity: 0; }
         }
     </style>
-<script src="../audio-gate.js"></script><link rel="stylesheet" href="../original-mobile.css"><link rel="stylesheet" href="../world-ui.css"></head>
+<script src="../audio-gate.js"></script><link rel="stylesheet" href="../original-mobile.css"><link rel="stylesheet" href="../world-ui.css"><link rel="stylesheet" href="../polish.css"></head>
 <body>
     <div class="tiles"></div>
 
@@ -577,7 +577,7 @@
 
             // Эффект 3D-вращения вокруг вертикального шампура (scaleX по косинусу)
             const rad = (angle * Math.PI) / 180;
-            const scaleX = Math.cos(rad);
+            const cosine = Math.cos(rad); const scaleX = (cosine < 0 ? -1 : 1) * Math.max(.24, Math.abs(cosine));
             // Небольшое покачивание от центробежной силы
             const wobble = Math.sin(rad * 2) * Math.min(velocity * 0.15, 6);
             capyWrap.style.transform = `scaleX(${scaleX}) rotate(${wobble}deg)`;

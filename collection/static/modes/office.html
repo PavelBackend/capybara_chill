@@ -233,7 +233,7 @@
             100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1.1); opacity: 0; }
         }
     </style>
-<script src="../audio-gate.js"></script><link rel="stylesheet" href="../original-mobile.css"><link rel="stylesheet" href="../world-ui.css"></head>
+<script src="../audio-gate.js"></script><link rel="stylesheet" href="../original-mobile.css"><link rel="stylesheet" href="../world-ui.css"><link rel="stylesheet" href="../polish.css"></head>
 <body>
 
     <div class="office-bg">
@@ -461,7 +461,7 @@
 
             // 3D-эффект вращения кресла вокруг вертикальной оси
             const rad = (angle * Math.PI) / 180;
-            const scaleX = Math.cos(rad);
+            const cosine = Math.cos(rad); const scaleX = (cosine < 0 ? -1 : 1) * Math.max(.24, Math.abs(cosine));
             // Лёгкое покачивание от центробежной силы
             const tilt = Math.sin(rad) * Math.min(velocity * 0.4, 14);
             spinner.style.transform = `rotate(${tilt}deg) scaleX(${scaleX})`;
