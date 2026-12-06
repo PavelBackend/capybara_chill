@@ -1,6 +1,6 @@
 import {worlds} from './themes.js';
 import {crosses67,rules,createBoss,hitBoss} from './events.js';
-const id=new URLSearchParams(location.search).get('world')||location.hash.slice(1)||location.pathname.split('/').pop().replace('.html','');
+const id=window.frameElement?.dataset.world||new URLSearchParams(location.search).get('world')||location.hash.slice(1)||location.pathname.split('/').pop().replace('.html','');
 const world=worlds.find(w=>w.id===id),rule=rules[id];
 if(world&&rule){
   const base=new URL('.',import.meta.url),sprite=document.querySelector('#dancer-container,#capy-spinner,#capy-wrap,#capybara');
@@ -9,7 +9,7 @@ if(world&&rule){
   const hud=document.createElement('div');hud.className='capy-hud';hud.innerHTML='<strong class="count">0</strong><small>оборотов</small><span class="chill">НА ЧИЛЛЕ</span><div class="boss" hidden><b></b><progress max="1" value="0"></progress><span></span></div>';document.body.append(hud);
   hud.querySelector('small').textContent=world.unit||({ballet:'фуэте',office:'оборотов кресла',shawarma:'оборотов вертела'}[id]||'оборотов');
   const bossUI=hud.querySelector('.boss'),meter=bossUI.querySelector('progress');
-  function quote(text){const target=document.querySelector('#speech-bubble,#bubble,#quote,#speech');if(target)target.textContent=text;parent.postMessage({type:'capy-quote',text},location.origin);}
+  function quote(text){const target=document.querySelector('#speech-bubble,#bubble,#quote,#speech');if(target)target.textContent=text;parent.postMessage({type:'capy-quote',text},new URL(document.baseURI).origin);}
   function randomMeme(){quote(world.memes[Math.floor(Math.random()*world.memes.length)]);}
   if(typeof jokes!=='undefined'&&Array.isArray(jokes))jokes.push(...world.memes);
   if(typeof funnyPhrases!=='undefined'&&Array.isArray(funnyPhrases))funnyPhrases.push(...world.memes);
@@ -47,18 +47,18 @@ if(world&&rule){
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('button,.plot-scene'))tap();},{capture:true});
   window.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat)tap();});
   async function share(){const text=`${world.icon} ${world.name}: ${previous} оборотов, ${wins} боссов уложено. Кручусь как могу. Капи-миры!`;try{if(window.CapyShare?.share){window.CapyShare.share(text);return;}if(navigator.share){await navigator.share({title:world.name,text});return;}await navigator.clipboard.writeText(text);toast('Рекорд скопирован. Отправляй капибрату.');}catch(e){if(e.name!=='AbortError')toast(text);}}
-  window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;if(e.data?.type==='capy-meme')quote(String(e.data.text).slice(0,250));if(e.data?.type==='capy-action'){if(e.data.action==='share')share();else boost(e.data.action==='super');}});
+  window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==new URL(document.baseURI).origin)return;if(e.data?.type==='capy-meme')quote(String(e.data.text).slice(0,250));if(e.data?.type==='capy-action'){if(e.data.action==='share')share();else boost(e.data.action==='super');}});
   const score=document.getElementById('score');
   function scoreChanged(){const value=Number(score?.textContent.replace(/\D/g,''))||0;if(value<=previous)return;hud.querySelector('.count').textContent=value;if(crosses67(previous,value))sticker();previous=value;
     try{const key='capyverse-best-'+id;if(value>(Number(localStorage.getItem(key))||0))localStorage.setItem(key,String(value));}catch{}
-    parent.postMessage({type:'capy-score',value},location.origin);
+    parent.postMessage({type:'capy-score',value},new URL(document.baseURI).origin);
     if(!boss&&mark<rule.marks.length&&value>=rule.marks[mark]){boss=createBoss(mark,performance.now());mark++;bossUI.hidden=false;bossUI.querySelector('b').textContent='БОСС · '+rule.boss;}
   }
   if(score)new MutationObserver(scoreChanged).observe(score,{childList:true,characterData:true,subtree:true});
   setInterval(()=>{if(document.hidden)return;const now=performance.now();taps=taps.filter(t=>now-t<1000);const cps=taps.length;window.capyGrowth=1+Math.min(cps/7,1)*.32;if(sprite)sprite.style.setProperty('--growth',window.capyGrowth);hud.querySelector('.chill').textContent=cps>=7?'АБСОЛЮТНЫЙ ЧИЛЛ':cps>=4?'УПИТАННЫЙ ДЗЕН':cps>=2?'КАПИБРАТ В ПОТОКЕ':'НА ЧИЛЛЕ';dress(cps>=6?2:cps>=3?1:0);if(boss){meter.value=boss.taps/boss.goal;bossUI.querySelector('span').textContent=`Тапай! ${boss.taps}/${boss.goal} · ${Math.max(0,Math.ceil((boss.end-now)/1000))}с`;if(now>=boss.end){boss=null;bossUI.hidden=true;toast('Босс ушёл на обед. Обороты на месте.');}}},100);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pausedAt=performance.now();else{if(boss&&pausedAt)boss.end+=performance.now()-pausedAt;pausedAt=0;taps=[];}});
-  dress(0);parent.postMessage({type:'capy-actions',labels:rule.actions},location.origin);
+  dress(0);parent.postMessage({type:'capy-actions',labels:rule.actions},new URL(document.baseURI).origin);
 }
 
-window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='capy-key')return;document.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',bubbles:true}));});
-window.addEventListener('keydown',e=>{if(e.code==='Escape')parent.postMessage({type:'capy-menu'},location.origin);});
+window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==new URL(document.baseURI).origin||e.data?.type!=='capy-key')return;document.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',bubbles:true}));});
+window.addEventListener('keydown',e=>{if(e.code==='Escape')parent.postMessage({type:'capy-menu'},new URL(document.baseURI).origin);});
